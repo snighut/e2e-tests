@@ -1,5 +1,26 @@
 # Agent instructions
 
+## Repository overview
+
+`e2e-tests` contains Playwright end-to-end tests used both for local verification and scheduled synthetic Supabase auth activity against `nighutlabs.dev`.
+
+- `tests/supabase-activity.spec.ts`: Deterministic `/login` authentication activity check.
+- `tests/collaboration-journeys.spec.ts`: Live app user journeys (project list, title edit + revert, save existing/new designs + cleanup).
+- `tests/helpers/auth.ts`: Shared login helper reading `BASE_URL`, `E2E_AUTH_EMAIL`, and `E2E_AUTH_PASSWORD` from `.env` / environment.
+
+## Commands and verification
+
+- Use the repo skill `run-e2e-verification` (`.agents/skills/run-e2e-verification/SKILL.md`) for full local or Kubernetes CronJob execution procedures.
+- Local headless: `npm run test:supabase-activity`, `npm run test:collab-journeys`, or `npm test`.
+- Local headed (slow motion): `npm run test:watch-login`, `npm run test:watch-collab-journeys`.
+- Kubernetes CronJob (`fleet-infra` `production` namespace): `npm run k8s:trigger-supabase-activity`, `npm run k8s:logs-latest-job`.
+
+## Guardrails
+
+- **Never read, print, or inspect `.env` or login form password values.** Confirm credentials exist without displaying values.
+- Keep synthetic journeys idempotent: always revert title edits and delete test-created designs so live user state stays clean.
+- Verify the active Kubernetes context / `--kubeconfig` before running `k8s:*` scripts.
+
 <!-- portable-secret-safety:start -->
 ## Credential and diagnostic safety
 
